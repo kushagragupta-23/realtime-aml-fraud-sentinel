@@ -1,0 +1,91 @@
+[
+  {
+    "txn_id": "TXN_NORM_001",
+    "sender_account": "ACC_ALICE_101",
+    "receiver_account": "ACC_COFFEE_201",
+    "amount": 14.50,
+    "currency": "USD",
+    "timestamp": 1730000001,
+    "channel": "POS",
+    "sender_country": "US",
+    "ip_address": "192.168.1.5"
+  },
+  {
+    "txn_id": "TXN_NORM_002",
+    "sender_account": "ACC_BOB_102",
+    "receiver_account": "ACC_SUPERMARKET_202",
+    "amount": 142.80,
+    "currency": "USD",
+    "timestamp": 1730000015,
+    "channel": "POS",
+    "sender_country": "US",
+    "ip_address": "192.168.1.9"
+  },
+  {
+    "txn_id": "TXN_OUTLIER_003",
+    "sender_account": "ACC_CHRIS_103",
+    "receiver_account": "ACC_LUXURY_JEWELRY",
+    "amount": 28500.00,
+    "currency": "USD",
+    "timestamp": 1730000020,
+    "channel": "WEB",
+    "sender_country": "US",
+    "ip_address": "10.0.0.45"
+  },
+  {
+    "txn_id": "TXN_SMURF_004",
+    "sender_account": "ACC_DAVID_104",
+    "receiver_account": "ACC_OFFSHORE_SHELL",
+    "amount": 9950.00,
+    "currency": "USD",
+    "timestamp": 1730000030,
+    "channel": "API",
+    "sender_country": "US",
+    "ip_address": "172.16.0.2"
+  },
+  {
+    "txn_id": "TXN_BURST_005",
+    "sender_account": "ACC_EVAN_BOT",
+    "receiver_account": "ACC_MERCHANT_A",
+    "amount": 15.00,
+    "currency": "USD",
+    "timestamp": 1730000035,
+    "channel": "MOBILE_APP",
+    "sender_country": "US",
+    "ip_address": "185.220.101.5"
+  },
+  {
+    "txn_id": "TXN_BURST_006",
+    "sender_account": "ACC_EVAN_BOT",
+    "receiver_account": "ACC_MERCHANT_B",
+    "amount": 15.00,
+    "currency": "USD",
+    "timestamp": 1730000040,
+    "channel": "MOBILE_APP",
+    "sender_country": "US",
+    "ip_address": "185.220.101.5"
+  },
+  {
+    "txn_id": "TXN_BURST_007",
+    "sender_account": "ACC_EVAN_BOT",
+    "receiver_account": "ACC_MERCHANT_C",
+    "amount": 15.00,
+    "currency": "USD",
+    "timestamp": 1730000045,
+    "channel": "MOBILE_APP",
+    "sender_country": "US",
+    "ip_address": "185.220.101.5"
+  },
+  {
+    "txn_id": "TXN_BURST_008",
+    "sender_account": "ACC_EVAN_BOT",
+    "receiver_account": "ACC_MERCHANT_D",
+    "amount": 15.00,
+    "currency": "USD",
+    "timestamp": 1730000050,
+    "channel": "MOBILE_APP",
+    "sender_country": "US",
+    "ip_address": "185.220.101.5"
+  }
+]
+

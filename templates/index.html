@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudSentinel AI · Real-Time Payment Anomaly & Graph Ring Engine</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var theme = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    .upload-zone {
+      border: 2px dashed var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      background: var(--bg-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--blue);
+      background: rgba(47, 111, 235, 0.05);
+    }
+    .ledger-badge {
+      font-size: 10.5px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--blue);
+      background: rgba(47, 111, 235, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .ledger-badge:hover {
+      text-decoration: underline;
+    }
+    .party-title {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .party-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .category-chip {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 90%;
+      max-width: 650px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Topbar Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">FS</div>
+        <div class="brand-text">
+          <h1>FraudSentinel AI · Real-Time Intelligence</h1>
+          <p>Payment transaction streaming · Directed graph cycle detection (NetworkX) · Online statistical anomaly detection (Welford O(1))</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="scrape-status">
+          <span class="dot"></span><span>Real-Time Stream Active (&lt; 0.2ms)</span>
+        </div>
+        <button class="btn ghost theme-toggle" id="themeToggle" title="Toggle dark / light theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <a href="/docs" target="_blank" class="btn ghost">API Docs</a>
+        <button class="btn ghost" id="resetBtn">⟳ Reset Sentinel</button>
+      </div>
+    </header>
+    <div class="beam-rule"></div>
+
+    <!-- Live KPI Stats Strip -->
+    <section class="stats-strip">
+      <div class="stat-cell">
+        <span class="stat-lbl">Processed Transactions</span>
+        <strong class="stat-val" id="kpiTotal">0</strong>
+        <span class="stat-sub">Live Streaming Ingestion</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Approved Ratio</span>
+        <strong class="stat-val" id="kpiApproved" style="color: var(--green);">0</strong>
+        <span class="stat-sub">Normal Settlement</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Blocked (Immediate)</span>
+        <strong class="stat-val" id="kpiBlocked" style="color: var(--red);">0</strong>
+        <span class="stat-sub">Fraud Rings &amp; Mule Interceptions</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Carousel Fraud Rings</span>
+        <strong class="stat-val" id="kpiRings" style="color: var(--orange);">0</strong>
+        <span class="stat-sub">NetworkX Cycles Caught</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Fraud Ops Cases</span>
+        <strong class="stat-val" id="kpiCases" style="color: var(--blue);">0</strong>
+        <span class="stat-sub">AML Workbench Queue</span>
+      </div>
+    </section>
+
+    <!-- Main Layout Grid -->
+    <main class="layout">
+      <!-- Left Sidebar: Ingestion & Upload Controls -->
+      <aside class="sidebar">
+        <!-- Preset Scenario Ingestion -->
+        <div class="panel">
+          <div class="panel-title">Pre-Loaded Real-World Scenarios</div>
+          <div class="form-group">
+            <label>Select Real-World Stream</label>
+            <select id="sampleSelect">
+              <option value="">-- Choose Real-World Stream --</option>
+            </select>
+          </div>
+          <button class="btn primary" id="streamBatchBtn" style="width: 100%; margin-top: 6px;">
+            ▶ Ingest &amp; Evaluate Stream
+          </button>
+        </div>
+
+        <!-- Custom Upload Zone -->
+        <div class="panel">
+          <div class="panel-title">Upload Custom Transactions</div>
+          <p style="font-size: 11.5px; color: var(--text-dim); margin-bottom: 8px;">
+            Upload your own transaction dataset (.json or .csv) to test the stream evaluator:
+          </p>
+          <div class="upload-zone" id="uploadZone">
+            <div style="font-size: 24px; margin-bottom: 4px;">📂</div>
+            <strong style="font-size: 12.5px;">Click to Upload or Drag &amp; Drop</strong>
+            <p style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Supports .JSON or .CSV bank export</p>
+            <input type="file" id="fileUploadInput" accept=".json,.csv" style="display: none;" />
+          </div>
+        </div>
+
+        <!-- Multi-Layer Sentinel Core Details -->
+        <div class="panel">
+          <div class="panel-title">Multi-Layer Sentinel Core</div>
+          <ul class="reasoning-steps">
+            <li><span class="step-check">✓</span> <b>Statistical Detector:</b> Welford's online Z-score (O(1))</li>
+            <li><span class="step-check">✓</span> <b>Smurfing Interceptor:</b> $9,800–$9,999 AML bounding</li>
+            <li><span class="step-check">✓</span> <b>Velocity Engine:</b> Sliding window burst deques</li>
+            <li><span class="step-check">✓</span> <b>Graph Topology:</b> NetworkX directed cycle rings</li>
+            <li><span class="step-check">✓</span> <b>Ledger Verification:</b> Cryptographic transaction hashes</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Center Feed Column -->
+      <section class="feed-col">
+        <!-- View Navigation Tabs -->
+        <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+          <button class="btn primary" id="tabStreamBtn" type="button" style="font-size: 13px;">
+            ⚡ Live Streaming Sentinel
+          </button>
+          <button class="btn secondary" id="tabCasesBtn" type="button" style="font-size: 13px;">
+            🕵️ Fraud Ops Case Workbench (<span id="casesCountBadge">0</span>)
+          </button>
+          <button class="btn secondary" id="tabTopologyBtn" type="button" style="font-size: 13px;">
+            🕸️ Network Topology &amp; Mule Graph
+          </button>
+        </div>
+
+        <!-- Live Cycle Ring Alerts -->
+        <div id="ringAlertsContainer"></div>
+
+        <!-- Ingestion Table Panel (Stream View) -->
+        <div class="panel" id="viewStreamPanel">
+          <div class="panel-head-flex" style="margin-bottom: 12px;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span class="ph-title">Live Transaction Decision Stream</span>
+              <span class="badge" id="streamStatusBadge">Awaiting ingestion</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn pill" id="clearTableBtn">Clear Stream</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="stream-table">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">TxID &amp; Ledger</th>
+                  <th>Parties (Who &amp; What)</th>
+                  <th style="width: 130px;">Category</th>
+                  <th style="width: 110px;">Amount</th>
+                  <th style="width: 120px;">Decision &amp; Adverse Code</th>
+                  <th style="width: 75px;">Latency</th>
+                  <th>Attribution &amp; Rationale</th>
+                </tr>
+              </thead>
+              <tbody id="streamTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 36px;">
+                    Select a pre-loaded scenario on the left or upload a .csv/.json dataset to begin streaming.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Fraud Ops Case Management Workbench (Cases View) -->
+        <div class="panel" id="viewCasesPanel" style="display: none;">
+          <div class="panel-head-flex" style="margin-bottom: 12px;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span class="ph-title">Fraud Ops &amp; AML Case Workbench</span>
+              <span class="badge pill-HIGH">Human-in-the-Loop Triage</span>
+            </div>
+            <button class="btn pill" id="refreshCasesBtn">⟳ Refresh Cases</button>
+          </div>
+          <div id="casesListContainer">
+            <div style="text-align: center; color: var(--text-dim); padding: 36px;">
+              No active fraud cases. High-risk transactions (> 40 score) will auto-queue here.
+            </div>
+          </div>
+        </div>
+
+        <!-- Network Topology Graph Panel (Topology View) -->
+        <div class="panel" id="viewTopologyPanel" style="display: none;">
+          <div class="panel-head-flex" style="margin-bottom: 12px;">
+            <div>
+              <span class="ph-title">Real-Time Directed Network Topology (NetworkX)</span>
+              <div style="font-size: 11.5px; color: var(--text-dim); margin-top: 2px;">
+                Visual graph analysis: Circular rings (Red), Collector Mules (Gold), Peer transfers (Blue)
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn pill" id="refreshTopologyBtn">⟳ Re-render Topology</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; margin-bottom: 10px; font-size: 11.5px;">
+            <span>🔴 <b>Carousel Rings:</b> Directed cycles</span>
+            <span>🟡 <b>Collector Mules:</b> In-degree &ge; 3</span>
+            <span>🟣 <b>Smurfing Hubs:</b> Out-degree &ge; 3</span>
+            <span>🔵 <b>Standard Peers</b></span>
+          </div>
+
+          <div style="position: relative; width: 100%; height: 420px; background: var(--bg-soft); border-radius: 6px; border: 1px solid var(--line); overflow: hidden;">
+            <canvas id="topologyCanvas" width="900" height="420" style="width: 100%; height: 100%; display: block;"></canvas>
+            <div id="topologyEmpty" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--text-dim); font-size: 13px; text-align: center;">
+              Stream transactions to construct the dynamic directed topology graph.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Transaction Details Modal -->
+    <div class="modal-overlay" id="txModal">
+      <div class="modal-box">
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- SAR Narrative Export Modal -->
+    <div class="modal-overlay" id="sarModal">
+      <div class="modal-box" style="max-width: 780px;">
+        <button class="modal-close" id="closeSarModalBtn">&times;</button>
+        <div id="sarModalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

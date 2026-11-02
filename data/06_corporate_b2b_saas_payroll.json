@@ -1,0 +1,54 @@
+[
+  {
+    "txn_id": "CORP_TXN_01",
+    "sender_account": "ACC_KUSHAGRA_TECH_CORP",
+    "sender_name": "Kushagra Technologies Pvt Ltd",
+    "receiver_account": "ACC_STRIPE_PAYOUTS",
+    "receiver_name": "Stripe Global Payroll Clearing",
+    "amount": 125000.00,
+    "currency": "USD",
+    "timestamp": 1730000500,
+    "channel": "API",
+    "category": "Corporate Payroll & Treasury",
+    "purpose": "Monthly Engineering & Cloud Infrastructure Payroll Distribution (120 Employees)",
+    "sender_country": "US",
+    "ip_address": "64.233.160.1",
+    "ledger_hash": "0x8f11a2b3c4d5e6f7",
+    "audit_link": "https://etherscan.io/tx/0x8f11a2b3c4d5e6f7"
+  },
+  {
+    "txn_id": "CORP_TXN_02",
+    "sender_account": "ACC_SOLARIS_CLEAN_ENERGY",
+    "sender_name": "Solaris Clean Energy Corp",
+    "receiver_account": "ACC_SIEMENS_ENERGY_AG",
+    "receiver_name": "Siemens Energy AG Munich",
+    "amount": 340000.00,
+    "currency": "USD",
+    "timestamp": 1730000520,
+    "channel": "API",
+    "category": "Renewable Equipment Procurement",
+    "purpose": "Letter of Credit Settlement: 50MW Solar Photovoltaic Inverter Turbine Shipment",
+    "sender_country": "US",
+    "ip_address": "141.73.12.90",
+    "ledger_hash": "0x9a22b3c4d5e6f7a8",
+    "audit_link": "https://etherscan.io/tx/0x9a22b3c4d5e6f7a8"
+  },
+  {
+    "txn_id": "CORP_TXN_03",
+    "sender_account": "ACC_MEDLIFE_PHARMA",
+    "sender_name": "MedLife Global Pharma Ltd",
+    "receiver_account": "ACC_LONZA_BIOTECH",
+    "receiver_name": "Lonza Group Biologics Basel",
+    "amount": 210000.00,
+    "currency": "USD",
+    "timestamp": 1730000540,
+    "channel": "API",
+    "category": "Pharmaceutical Raw Materials",
+    "purpose": "Commercial Active Pharmaceutical Ingredient (API) Bulk Supply Contract",
+    "sender_country": "US",
+    "ip_address": "194.209.10.5",
+    "ledger_hash": "0x3b44c5d6e7f8a9b0",
+    "audit_link": "https://etherscan.io/tx/0x3b44c5d6e7f8a9b0"
+  }
+]
+

@@ -1,0 +1,54 @@
+[
+  {
+    "txn_id": "ATO_TXN_01_WARMUP",
+    "sender_account": "ACC_DAVID_MILLER_401",
+    "sender_name": "David Miller (Architect)",
+    "receiver_account": "ACC_STARBUCKS_SEA",
+    "receiver_name": "Starbucks Coffee Seattle",
+    "amount": 14.50,
+    "currency": "USD",
+    "timestamp": 1730000300,
+    "channel": "POS",
+    "category": "Dining & Coffee",
+    "purpose": "Normal Card Swipe: Morning Breakfast",
+    "sender_country": "US",
+    "ip_address": "192.168.1.15",
+    "ledger_hash": "0x3e11a8c92b0f4d77",
+    "audit_link": "https://etherscan.io/tx/0x3e11a8c92b0f4d77"
+  },
+  {
+    "txn_id": "ATO_TXN_02_WARMUP",
+    "sender_account": "ACC_DAVID_MILLER_401",
+    "sender_name": "David Miller (Architect)",
+    "receiver_account": "ACC_CHEVRON_GAS",
+    "receiver_name": "Chevron Gas Station Seattle",
+    "amount": 38.00,
+    "currency": "USD",
+    "timestamp": 1730000320,
+    "channel": "POS",
+    "category": "Fuel & Automotive",
+    "purpose": "Normal Card Swipe: Regular Gasoline Refill",
+    "sender_country": "US",
+    "ip_address": "192.168.1.15",
+    "ledger_hash": "0x9a44b1c83e0d7f22",
+    "audit_link": "https://etherscan.io/tx/0x9a44b1c83e0d7f22"
+  },
+  {
+    "txn_id": "ATO_TXN_03_SPIKE_OUTLIER",
+    "sender_account": "ACC_DAVID_MILLER_401",
+    "sender_name": "David Miller (Architect - Compromised)",
+    "receiver_account": "ACC_ZURICH_BULLION",
+    "receiver_name": "Zurich Bullion & Gold Vault AG",
+    "amount": 34850.00,
+    "currency": "USD",
+    "timestamp": 1730000340,
+    "channel": "WEB",
+    "category": "Precious Metals & Bullion",
+    "purpose": "Anomalous Midnight Purchase: 24K Physical Gold Bar 100g (Welford Z > 5.0σ)",
+    "sender_country": "NG",
+    "ip_address": "105.112.98.24",
+    "ledger_hash": "0x5c90a1e84f0b2d66",
+    "audit_link": "https://etherscan.io/tx/0x5c90a1e84f0b2d66"
+  }
+]
+
