@@ -133,6 +133,11 @@ with gr.Blocks(title="FraudSentinel AI | FinTech Intelligence") as demo:
             inputs=[scenario_picker],
             outputs=[telemetry_kpis, rings_output, table_output]
         )
+        scenario_picker.change(
+            fn=simulate_stream,
+            inputs=[scenario_picker],
+            outputs=[telemetry_kpis, rings_output, table_output]
+        )
 
     with gr.Tab("🧪 Single Transaction Auditor"):
         with gr.Row():

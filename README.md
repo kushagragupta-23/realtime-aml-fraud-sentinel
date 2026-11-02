@@ -1,10 +1,27 @@
+---
+title: Realtime AML Fraud Sentinel
+emoji: ⚡
+colorFrom: red
+colorTo: purple
+sdk: gradio
+sdk_version: 5.20.0
+python_version: "3.10"
+app_file: app.py
+pinned: false
+license: mit
+---
+
 # ⚡ FraudSentinel AI — Real-Time Streaming Fraud & AML Sentinel
 > **Sub-5ms Event-Driven Anti-Fraud Engine: NetworkX Directed Graph Rings, Money Mule Structuring, Synthetic Bust-Out Velocity & FinCEN Form 111 SAR Generation.**
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=flat&logo=python)](https://python.org)
+[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Live%20Demo-ffd21e.svg?style=flat&logo=huggingface)](https://huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel)
 [![NetworkX](https://img.shields.io/badge/NetworkX-3.0+-orange.svg?style=flat)](https://networkx.org/)
 [![Tests Passing](https://img.shields.io/badge/pytest-17%2F17%20Passing-brightgreen.svg?style=flat&logo=pytest)](https://pytest.org)
+
+> 🚀 **Live Interactive Demo:** [huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel](https://huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel)
+
 [![FinCEN BSA/AML](https://img.shields.io/badge/FinCEN-SAR%20Form%20111-blue.svg?style=flat)](https://www.fincen.gov/)
 
 ---
