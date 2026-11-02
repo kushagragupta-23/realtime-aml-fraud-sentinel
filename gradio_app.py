@@ -25,37 +25,42 @@ def get_scenarios():
 SCENARIOS = get_scenarios()
 
 def simulate_stream(scenario_name):
-    txns = SCENARIOS.get(scenario_name, [])
-    if not txns:
-        return "⚠️ Scenario empty.", "No transactions evaluated.", ""
+    try:
+        txns = SCENARIOS.get(scenario_name, [])
+        if not txns:
+            if SCENARIOS:
+                first_k = list(SCENARIOS.keys())[0]
+                txns = SCENARIOS[first_k]
+            else:
+                return "⚠️ Scenario empty.", "No transactions evaluated.", ""
 
-    results_table = []
-    ring_alerts = []
+        results_table = []
+        ring_alerts = []
 
-    for t_data in txns:
-        txn = Transaction(**t_data)
-        res = sentinel.evaluate_transaction(txn)
+        for t_data in txns:
+            txn = Transaction(**t_data)
+            res = sentinel.evaluate_transaction(txn)
 
-        decision_color = "#10B981" if res.risk_decision == "APPROVE" else ("#F59E0B" if res.risk_decision == "FLAG_REVIEW" else "#EF4444")
-        finding = res.breakdown[0].description
-        for b in res.breakdown:
-            if b.flagged:
-                finding = b.description
-                break
+            decision_color = "#10B981" if res.risk_decision == "APPROVE" else ("#F59E0B" if res.risk_decision == "FLAG_REVIEW" else "#EF4444")
+            finding = res.breakdown[0].description
+            for b in res.breakdown:
+                if b.flagged:
+                    finding = b.description
+                    break
 
-        results_table.append([
-            res.txn_id,
-            f"{res.sender_account} ➔ {res.receiver_account}",
-            f"${res.amount:,.2f}",
-            f"{res.composite_fraud_score}/100",
-            res.risk_decision,
-            f"{res.latency_ms} ms",
-            finding
-        ])
+            results_table.append([
+                res.txn_id,
+                f"{res.sender_account} ➔ {res.receiver_account}",
+                f"${res.amount:,.2f}",
+                f"{res.composite_fraud_score}/100",
+                res.risk_decision,
+                f"{res.latency_ms} ms",
+                finding
+            ])
 
-        if res.is_circular_ring_participant:
-            cycle_str = " ➔ ".join(res.detected_cycle) if res.detected_cycle else f"{res.sender_account} ➔ {res.receiver_account}"
-            ring_alerts.append(f"""
+            if res.is_circular_ring_participant:
+                cycle_str = " ➔ ".join(res.detected_cycle) if res.detected_cycle else f"{res.sender_account} ➔ {res.receiver_account}"
+                ring_alerts.append(f"""
 ### 🚨 Coordinated Carousel Tax Fraud Ring Intercepted!
 - **Triggering Transaction**: `{res.txn_id}` (${res.amount:,.2f})
 - **Directed Graph Loop Topology**:  
@@ -64,24 +69,31 @@ def simulate_stream(scenario_name):
 ---
 """)
 
-    m = sentinel.get_metrics()
-    kpi_md = f"""
+        m = sentinel.get_metrics()
+        kpi_md = f"""
 ### 📊 Live Telemetry KPIs
 | Total Processed | Approved | Flagged (Review) | Blocked (Immediate) | Carousel Rings Detected | Average Latency |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **{m.total_processed}** | <b style='color:#10B981'>{m.approved}</b> | <b style='color:#F59E0B'>{m.flagged}</b> | <b style='color:#EF4444'>{m.blocked}</b> | <b style='color:#EC4899'>{m.fraud_rings_detected}</b> | <b style='color:#38BDF8'>{m.avg_latency_ms} ms</b> |
 """
 
-    headers = ["Txn ID", "Remittance Flow", "Amount", "Score", "Decision", "Latency", "Primary Finding"]
-    # Markdown table for results
-    rows_md = ["| " + " | ".join(headers) + " |", "|:---" * len(headers) + "|"]
-    for r in results_table:
-        rows_md.append("| " + " | ".join(str(cell) for cell in r) + " |")
+        headers = ["Txn ID", "Remittance Flow", "Amount", "Score", "Decision", "Latency", "Primary Finding"]
+        # Markdown table for results
+        rows_md = ["| " + " | ".join(headers) + " |", "|:---" * len(headers) + "|"]
+        for r in results_table:
+            rows_md.append("| " + " | ".join(str(cell) for cell in r) + " |")
 
-    table_md = "\n".join(rows_md)
-    rings_md = "\n".join(ring_alerts) if ring_alerts else "✅ No circular remittance loops detected."
+        table_md = "\n".join(rows_md)
+        rings_md = "\n".join(ring_alerts) if ring_alerts else "✅ No circular remittance loops detected."
 
-    return kpi_md, rings_md, table_md
+        return kpi_md, rings_md, table_md
+
+    except Exception as exc:
+        return (
+            f"⚠️ **Simulation Error**: `{str(exc)}`",
+            f"Error processing stream events: `{str(exc)}`",
+            f"```\n{str(exc)}\n```"
+        )
 
 def manual_eval(sender, receiver, amount, channel):
     txn = Transaction(
