@@ -18,7 +18,7 @@ license: mit
 **A real-time fraud and money-laundering monitor for payment streams, plus a machine-learning model trained and tested on 203,769 real Bitcoin transactions, with an honest look at where it breaks.**
 
 [![CI](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3b82f6.svg?logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3b82f6.svg?logo=python&logoColor=white)](https://python.org)
 [![Dataset: Elliptic](https://img.shields.io/badge/Dataset-Elliptic%20Bitcoin-7c3aed.svg)](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set)
 [![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-f7931e.svg?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 
