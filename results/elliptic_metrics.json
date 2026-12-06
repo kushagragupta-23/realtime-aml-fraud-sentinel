@@ -1,0 +1,163 @@
+{
+  "n_train": 29894,
+  "n_train_illicit": 3462,
+  "n_test": 16670,
+  "n_test_illicit": 1083,
+  "results": [
+    {
+      "name": "Old rule: fan-in or fan-out >= 3",
+      "kind": "rule",
+      "precision": 0.017624842635333614,
+      "recall": 0.038781163434903045,
+      "f1": 0.024235429890363532,
+      "avg_precision": 0.06313102240065575
+    },
+    {
+      "name": "Logistic regression",
+      "kind": "model",
+      "train_seconds": 3.1311116350000248,
+      "ms_per_tx": 0.0014270904019275247,
+      "precision": 0.29355509355509357,
+      "recall": 0.6518928901200369,
+      "f1": 0.4048165137614679,
+      "avg_precision": 0.3610830064328806
+    },
+    {
+      "name": "Random forest",
+      "kind": "model",
+      "train_seconds": 11.572167489000094,
+      "ms_per_tx": 0.003247732093582127,
+      "precision": 0.9310344827586207,
+      "recall": 0.7229916897506925,
+      "f1": 0.8139293139293139,
+      "avg_precision": 0.7793932313888864
+    },
+    {
+      "name": "Gradient boosting (served by the API)",
+      "kind": "model",
+      "train_seconds": 2.835134498999878,
+      "ms_per_tx": 0.005929626694655936,
+      "precision": 0.9342105263157895,
+      "recall": 0.7211449676823638,
+      "f1": 0.8139656070870245,
+      "avg_precision": 0.8035870380084187
+    },
+    {
+      "name": "Gradient boosting + graph features",
+      "kind": "model",
+      "train_seconds": 4.573504387999947,
+      "ms_per_tx": 0.0066046612477540425,
+      "precision": 0.9443772672309553,
+      "recall": 0.7211449676823638,
+      "f1": 0.8178010471204189,
+      "avg_precision": 0.8114966892941503
+    }
+  ],
+  "per_time_step": [
+    {
+      "time_step": 35,
+      "illicit": 182,
+      "precision": 0.9722222222222222,
+      "recall": 0.9615384615384616,
+      "f1": 0.9668508287292817
+    },
+    {
+      "time_step": 36,
+      "illicit": 33,
+      "precision": 0.9411764705882353,
+      "recall": 0.9696969696969697,
+      "f1": 0.9552238805970149
+    },
+    {
+      "time_step": 37,
+      "illicit": 40,
+      "precision": 1.0,
+      "recall": 0.625,
+      "f1": 0.7692307692307693
+    },
+    {
+      "time_step": 38,
+      "illicit": 111,
+      "precision": 0.9801980198019802,
+      "recall": 0.8918918918918919,
+      "f1": 0.9339622641509434
+    },
+    {
+      "time_step": 39,
+      "illicit": 81,
+      "precision": 0.9866666666666667,
+      "recall": 0.9135802469135802,
+      "f1": 0.9487179487179487
+    },
+    {
+      "time_step": 40,
+      "illicit": 112,
+      "precision": 0.948051948051948,
+      "recall": 0.6517857142857143,
+      "f1": 0.7724867724867724
+    },
+    {
+      "time_step": 41,
+      "illicit": 116,
+      "precision": 0.990909090909091,
+      "recall": 0.9396551724137931,
+      "f1": 0.9646017699115044
+    },
+    {
+      "time_step": 42,
+      "illicit": 239,
+      "precision": 0.9646464646464646,
+      "recall": 0.799163179916318,
+      "f1": 0.8741418764302059
+    },
+    {
+      "time_step": 43,
+      "illicit": 24,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "time_step": 44,
+      "illicit": 24,
+      "precision": 0.1111111111111111,
+      "recall": 0.041666666666666664,
+      "f1": 0.06060606060606061
+    },
+    {
+      "time_step": 45,
+      "illicit": 5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "time_step": 46,
+      "illicit": 2,
+      "precision": 0.125,
+      "recall": 0.5,
+      "f1": 0.2
+    },
+    {
+      "time_step": 47,
+      "illicit": 22,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "time_step": 48,
+      "illicit": 36,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "time_step": 49,
+      "illicit": 56,
+      "precision": 0.14285714285714285,
+      "recall": 0.017857142857142856,
+      "f1": 0.031746031746031744
+    }
+  ]
+}

@@ -399,6 +399,8 @@ document.addEventListener("DOMContentLoaded", () => {
       sarModal.style.display = "none";
     });
   }
+
+  window.resolveCase = async function(caseId, action, btn) {
     if (btn) {
       btn.disabled = true;
       btn.textContent = "Processing...";

@@ -78,7 +78,7 @@ class SARFilingDocument(BaseModel):
     suspicious_activity_classification: List[str]
     total_suspicious_amount_usd: float
     chronological_narrative: str
-    bsa_compliance_officer_signature: str = "Kushagra Gupta (Chief BSA/AML Compliance Officer)"
+    bsa_compliance_officer_signature: str = "[Compliance officer name and title]"
 
 class BatchStreamRequest(BaseModel):
     transactions: List[Transaction]

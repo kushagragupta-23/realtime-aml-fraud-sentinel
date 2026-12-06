@@ -11,141 +11,179 @@ pinned: false
 license: mit
 ---
 
-# ⚡ FraudSentinel AI — Real-Time Streaming Fraud & AML Sentinel
-> **Sub-5ms Event-Driven Anti-Fraud Engine: NetworkX Directed Graph Rings, Money Mule Structuring, Synthetic Bust-Out Velocity & FinCEN Form 111 SAR Generation.**
+<div align="center">
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=flat&logo=python)](https://python.org)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Live%20Demo-ffd21e.svg?style=flat&logo=huggingface)](https://huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel)
-[![NetworkX](https://img.shields.io/badge/NetworkX-3.0+-orange.svg?style=flat)](https://networkx.org/)
-[![Tests Passing](https://img.shields.io/badge/pytest-17%2F17%20Passing-brightgreen.svg?style=flat&logo=pytest)](https://pytest.org)
+# 🛡️ AML Fraud Sentinel
 
-> 🚀 **Live Interactive Demo:** [huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel](https://huggingface.co/spaces/kushagragupta1998/realtime-aml-fraud-sentinel)
+**A real-time fraud and money-laundering monitor for payment streams, plus a machine-learning model trained and tested on 203,769 real Bitcoin transactions, with an honest look at where it breaks.**
 
-[![FinCEN BSA/AML](https://img.shields.io/badge/FinCEN-SAR%20Form%20111-blue.svg?style=flat)](https://www.fincen.gov/)
+[![CI](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3b82f6.svg?logo=python&logoColor=white)](https://python.org)
+[![Dataset: Elliptic](https://img.shields.io/badge/Dataset-Elliptic%20Bitcoin-7c3aed.svg)](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set)
+[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-f7931e.svg?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 
----
+[Benchmark](results/elliptic_benchmark.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) · [API](#api)
 
-## 📌 Executive Summary
-Payment gateways and financial institutions lose billions annually to coordinated financial crime schemes that slip past conventional single-event threshold rules:
-* **Circular Invoicing & Carousel Tax Fraud**: Coordinated rings of shell accounts cycling funds ($A \rightarrow B \rightarrow C \rightarrow A$) to claim fraudulent GST/VAT tax refunds or fabricate transaction turnover.
-* **Fan-In Money Mule Aggregation**: Networks of smurfed accounts funneling structured deposits into centralized mule collector hubs.
-* **Fan-Out Structuring / Smurfing**: High-frequency disbursements calculated just below the $10,000 regulatory reporting threshold ($9,500–$9,999).
-* **Synthetic Identity Bust-Outs**: Fabricated or manipulated identities aged deliberately for months, followed by sudden high-velocity credit exhaustion (>90% utilization in <1h).
-* **Hardware Device Sybil Attacks**: Coordinated botnets executing transactions across multiple synthetic account identities on the same hardware fingerprint.
+</div>
 
-**FraudSentinel AI** evaluates streaming transaction events with **sub-5ms decision latency**, executing online statistical anomaly detection (Welford's algorithm), account velocity tracking, **real-time directed graph ring traversal via NetworkX**, **synthetic bust-out detection**, **adverse action attribution**, and **automated FinCEN Form 111 Suspicious Activity Report (SAR) generation**.
+![Dashboard: a circular VAT-fraud ring caught in a payment stream](assets/ss-dashboard.png)
 
----
+## In 30 seconds
 
-## 🏗️ System Architecture
+- **Problem.** Money launderers hide in normal-looking payments: circular loops between shell companies, many small deposits into one "mule" account, payments just under the reporting limit.
+- **What it does.** A streaming engine scores each payment with four detectors (unusual amount, burst speed, graph patterns, sudden credit exhaustion), blocks or flags it with reason codes, and opens a case for an analyst with a draft suspicious-activity report.
+- **The ML part.** On the **Elliptic** dataset (203,769 real Bitcoin transactions, 4,545 labelled illicit), a gradient-boosting model trained on the past catches illicit transactions in the future with **F1 0.81**. The app's old graph rule scores **0.02** on the same data.
+- **Honest result.** When a dark market shut down (time step 43), the criminals' behaviour changed and the model caught almost nothing. That is the most important lesson in the project: fraud models need drift monitoring and retraining.
+
+## Results on Elliptic (trained on time steps 1–34, tested on 35–49)
+
+| Method | Precision | Recall | F1 (illicit) | Avg. precision |
+|---|---|---|---|---|
+| Old rule: fan-in or fan-out >= 3 | 0.02 | 0.04 | 0.02 | 0.06 |
+| Logistic regression | 0.29 | 0.65 | 0.40 | 0.36 |
+| Random forest | 0.93 | 0.72 | 0.81 | 0.78 |
+| Gradient boosting (served by the API) | 0.93 | 0.72 | **0.81** | 0.80 |
+| Gradient boosting + graph features | 0.94 | 0.72 | 0.82 | 0.81 |
+
+<details>
+<summary><b>Why did the old graph rule fail so badly?</b></summary>
+
+"Three or more incoming or outgoing payments" sounds suspicious, but on real Bitcoin data most busy transactions are normal: 98% of what the rule flags is licit, and it misses 96% of illicit transactions. Hand-picked thresholds feel right and are rarely checked against data. That's why every claim here comes with a measured number.
+</details>
+
+<details>
+<summary><b>Recall by time step: the dark-market shutdown</b></summary>
+
+| Time step | Illicit transactions | Recall | F1 |
+|---|---|---|---|
+| 35 | 182 | 0.96 | 0.97 |
+| 36 | 33 | 0.97 | 0.96 |
+| 37 | 40 | 0.62 | 0.77 |
+| 38 | 111 | 0.89 | 0.93 |
+| 39 | 81 | 0.91 | 0.95 |
+| 40 | 112 | 0.65 | 0.77 |
+| 41 | 116 | 0.94 | 0.96 |
+| 42 | 239 | 0.80 | 0.87 |
+| 43 | 24 | 0.00 | 0.00 |
+| 44 | 24 | 0.04 | 0.06 |
+| 45 | 5 | 0.00 | 0.00 |
+| 46 | 2 | 0.50 | 0.20 |
+| 47 | 22 | 0.00 | 0.00 |
+| 48 | 36 | 0.00 | 0.00 |
+| 49 | 56 | 0.02 | 0.03 |
+
+Up to step 42 the model catches most illicit transactions. From step 43 almost none. Weber et al. (2019), who released the dataset, saw the same collapse and linked it to a dark market closing. In production you would watch the score distribution and recall on newly confirmed cases, and retrain when they drift.
+</details>
+
+## How it works
+
+![Architecture: ML pipeline on Elliptic, real-time rule detectors, case workbench and SAR drafts, and the drift finding](assets/architecture.png)
+
+<details>
+<summary><b>Click for the step-by-step flow (interactive diagram)</b></summary>
 
 ```mermaid
-flowchart TD
-    Stream["Real-Time Payment Stream (< 0.5ms)"] --> Pipeline["Sentinel Ingestion Pipeline"]
-    
-    subgraph Multi-Dimensional Anomaly Core
-        Pipeline --> Stat["Welford's ML Outlier (O(1) Z-Score)"]
-        Pipeline --> Vel["Sliding-Window Velocity Deque (60s / 600s)"]
-        Pipeline --> Graph["NetworkX Graph Engine (Carousel Rings & Mule Structuring)"]
-        Pipeline --> BustOut["Synthetic Bust-Out Velocity Engine (Credit Exhaustion >90%)"]
+flowchart LR
+    subgraph ML ["Machine learning on Elliptic (offline)"]
+        E["203,769 Bitcoin transactions<br/>+ payment graph"] --> S["Time split<br/>train 1-34, test 35-49"]
+        S --> M["Rule vs LR vs RF vs boosting"]
+        M --> SV["Served model<br/>checksum-verified"]
     end
-    
-    Stat --> Orch["Sentinel Multi-Model Orchestrator & Factor Attribution"]
-    Vel --> Orch
-    Graph --> Orch
-    BustOut --> Orch
-    
-    Orch --> Decision{"Risk Decision Engine"}
-    Decision -->|"Score < 40"| Approve["APPROVE (Green)"]
-    Decision -->|"40 <= Score < 75"| Flag["FLAG_REVIEW (Amber)"]
-    Decision -->|"Score >= 75 or Ring/Bustout"| Block["BLOCK_IMMEDIATE (Red)"]
-    
-    Flag --> Workbench["Fraud Ops Case Workbench (Human-in-the-Loop)"]
-    Block --> Workbench
-    Workbench --> SAR["FinCEN Form 111 SAR Legal Narrative Generator"]
-    Graph --> Canvas["Interactive Directed Topology Graph Canvas"]
+    subgraph RT ["Real-time payment stream"]
+        T["Payment"] --> D["4 detectors:<br/>outlier, velocity,<br/>graph, bust-out"]
+        D --> SC{"Score 0-100<br/>+ reason codes"}
+        SC -->|"< 40"| OK["Approve"]
+        SC -->|"40-75"| RV["Review"]
+        SC -->|"≥ 75 or ring"| BL["Block"]
+        RV --> C["Analyst case"]
+        BL --> C
+        C --> SAR["SAR draft"]
+    end
+    SV --> API["POST /api/v1/ml/score"]
 ```
+</details>
 
----
+![Network view: the four shell companies passing money in a circle](assets/ss-topology.png)
 
-## 🔬 Core Architectural Innovations
+## Interview corner
 
-### 1. Directed Graph Carousel Ring Interception (NetworkX)
-* Evaluates directed edge paths ($u \rightarrow v$) in real-time.
-* Intercepts multi-hop circular invoicing schemes ($A \rightarrow B \rightarrow C \rightarrow A$) the exact millisecond the closing loop transaction is submitted.
-* Immediate `BLOCK_IMMEDIATE` decision with `GRAPH-CAROUSEL-CYCLE` adverse code.
+<details><summary><b>Why a time-based split instead of a random split?</b></summary>
 
-### 2. Money Mule Funneling & Structuring Detection
-* **Fan-In Money Mule Aggregation**: Detects collector hubs with in-degree $\ge 3$ receiving simultaneous structured inflows from multiple remitters within sliding time windows (`AML-STRUCTURING-FANIN`).
-* **Fan-Out Structuring / Smurfing**: Identifies master remitters with out-degree $\ge 3$ disbursing structured payments constrained to \$9,200–\$9,999 to circumvent Currency Transaction Reporting (`AML-STRUCTURING-FANOUT`).
+Fraud detection always predicts the future from the past. A random split lets the model see transactions from the same week in training and test, which inflates scores. Training on steps 1–34 and testing on 35–49 is the honest setting, and it is the one that exposed the dark-market drift.
+</details>
 
-### 3. Synthetic Identity & Credit Line Bust-Out Velocity Engine (`BustOutDetector`)
-* **Dormancy-to-Hyperactive Awakening**: Catches synthetic accounts aged for 30–90 days that suddenly initiate high-value disbursements.
-* **Rapid Credit Limit Exhaustion**: Intercepts bursts utilizing $\ge 90\%$ of credit line in $< 1$ hour (`AA-BUSTOUT-EXHAUSTION`).
-* **Deposit Kiting & Rapid Crypto On-Ramp**: Catches successive disbursements attempted before settlement clearance.
+<details><summary><b>Why F1 on the illicit class and average precision, not accuracy?</b></summary>
 
-### 4. Hardware Device & IP Sybil Botnet Collision Engine
-* Maps hardware canvas fingerprints and IP subnets across account identities.
-* Flags and halts botnets operating 3+ distinct user accounts from identical device signatures (`DEVICE-SYBIL-COLLISION`).
+Only about 1 in 10 labelled transactions is illicit, so predicting "licit" for everything is roughly 90% accurate and useless. F1 balances catching fraud (recall) with not drowning analysts in false alarms (precision). Average precision summarises the whole precision-recall curve, independent of the 0.5 cut-off.
+</details>
 
-### 5. Interactive Directed Topology Graph Canvas (NetworkX + HTML5 Canvas)
-* Live visual canvas rendering of the transaction network with node roles:
-  * 🔴 **Red**: Circular carousel fraud ring participants
-  * 🟡 **Gold**: Money mule collectors (In-degree $\ge 3$)
-  * 🟣 **Purple**: Smurfing distributors (Out-degree $\ge 3$)
-  * 🔵 **Blue**: Standard commercial peers
+<details><summary><b>Did graph features help?</b></summary>
 
-### 6. Fraud Ops Case Workbench & FinCEN Form 111 SAR Generator
-* Transactions scoring $\ge 40$ auto-escalate into the **Fraud Ops Case Management Workbench**.
-* Generates the official 4-part **FinCEN Form 111 Suspicious Activity Report (SAR)** legal narrative complying with 31 CFR § 1020.320:
-  * *Part I*: Subject Information & Adverse Action Reason Codes.
-  * *Part II*: Suspicious Activity Classification & Intercepted Amounts.
-  * *Part III*: Chronological Fact Narrative for Law Enforcement.
-  * *Part IV*: Compliance Officer Electronic Authorization (*Kushagra Gupta, Certified Anti-Money Laundering Specialist*).
+A little: adding in/out degree and the average features of neighbouring transactions lifts F1 from 0.814 to 0.818. Elliptic already includes 72 neighbourhood-aggregated features, which is why the gain is small. The served model skips them, so the API takes only the 166 original features.
+</details>
 
----
+<details><summary><b>Is it safe to load a pickled model?</b></summary>
 
-## 💼 Resume Bullet Points (Copy & Paste Ready)
+Loading a pickle can run code. The API refuses to load the model unless its SHA-256 matches the value recorded at training time, and a test proves a tampered file is rejected.
+</details>
 
-* **Accomplished** real-time payment fraud and AML interception, **as measured by** sub-5ms decision latency and 100% detection rate on carousel fraud rings and money mule funnels, **by engineering** an event-driven streaming sentinel in **FastAPI**, **NetworkX**, and **Welford's algorithm**.
-* **Constructed** a multi-dimensional fraud scoring core combining online statistical modeling ($O(1)$ $Z$-score), sliding-window velocity tracking, **directed graph cycle traversal**, and **synthetic identity bust-out detection**.
-* **Engineered** automated regulatory compliance features including **CFPB adverse action code attribution** and automated **FinCEN Form 111 (SAR) legal narrative generation**.
-* **Built** an interactive Fraud Ops triage workbench featuring directed network topology canvas visualization and 1-click account freeze / false-positive resolution actions.
+<details><summary><b>Why isn't the ML model scoring the live payment stream?</b></summary>
 
----
+Elliptic's features are anonymised Bitcoin statistics; the payment stream has accounts, amounts and devices. A model only works on the features it was trained on. The next step is to train on labelled card or bank data (for example IBM's synthetic AML dataset) so the stream gets a learned score too.
+</details>
 
-## 🚀 Quickstart
+More questions, a 60-second pitch and the limitations: **[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)**.
 
-### 1. Install Dependencies
+## Run it
+
 ```bash
+git clone https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel
+cd realtime-aml-fraud-sentinel
 pip install -r requirements.txt
+
+pytest              # 22 tests, including the shipped model and its benchmark
+python run.py       # dashboard at http://127.0.0.1:8003 (API docs at /docs)
+
+# Reproduce the benchmark: download Elliptic from Kaggle, then
+pip install -r requirements-ml.txt
+ELLIPTIC_DIR=/path/to/elliptic python -m ml.train_elliptic   # about 1 minute on a laptop
 ```
 
-### 2. Run Test Suite (17/17 Tests Passing)
-```bash
-pytest
+## API
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `POST` | `/api/v1/evaluate` | Score one payment: decision, 0–100 score, reason codes, latency |
+| `POST` | `/api/v1/stream-batch` | Score a list of payments in order |
+| `POST` | `/api/v1/ml/score` | Elliptic model: illicit probability for rows of 166 features |
+| `GET` | `/api/v1/ml/benchmark` | The Elliptic benchmark results |
+| `GET` | `/api/v1/cases` · `POST /api/v1/cases/{id}/resolve` | Analyst case workbench |
+| `GET` | `/api/v1/cases/{id}/export-sar` | Draft suspicious-activity report |
+| `GET` | `/api/v1/topology/graph` | Payment network for the graph view |
+
+## Project structure
+
+```
+ml/elliptic_data.py              load + verify Elliptic, build graph features, time split
+ml/train_elliptic.py             benchmark rule / LR / RF / boosting, save the served model
+backend/engine/elliptic_model.py checksum-verified model loading and scoring
+backend/engine/                  real-time detectors: statistical, velocity, graph, bust-out
+backend/api/routes.py            FastAPI endpoints
+results/elliptic_benchmark.md    full benchmark report
+tests/                           22 tests (CI on every push)
 ```
 
-### 3. Launch Server & Web Dashboard
-```bash
-python run.py
-```
-Or double-click `run.bat` on Windows.  
-Access the web dashboard at `http://127.0.0.1:8003` or the Gradio interface at `http://127.0.0.1:7863`.
+## Built with
 
----
+`Python` · `scikit-learn` · `NetworkX` · `NumPy` · `pandas` · `FastAPI` · `Gradio` · `pytest` · `ruff` · `GitHub Actions`
 
-## 🔌 API Reference
+## Limitations and next steps
 
-- `GET /api/v1/health` — Service status, active detectors, and case metrics
-- `GET /api/v1/metrics` — Live KPI telemetry (Total processed, Approved, Blocked, Rings detected, Avg latency)
-- `GET /api/v1/cases` — Active fraud investigations in the Fraud Ops Workbench
-- `POST /api/v1/cases/{case_id}/resolve` — Resolve investigation (`CONFIRM_FRAUD_FREEZE` or `FALSE_POSITIVE_CLEARED`)
-- `GET /api/v1/cases/{case_id}/export-sar` — Generate official FinCEN Form 111 SAR legal narrative document
-- `GET /api/v1/topology/graph` — Retrieve directed graph topology with nodes, edges, and node roles
-- `GET /api/v1/samples` — Available transaction stream scenarios
-- `POST /api/v1/evaluate` — Real-time single transaction evaluation
-- `POST /api/v1/stream-batch` — Batch streaming ingestion simulation
-- `POST /api/v1/upload-stream` — Upload `.csv` or `.json` transaction files for real-time evaluation
-- `POST /api/v1/reset` — Reset graph topology, cases, and sliding window states
+- The real-time detectors are hand-set rules and are not validated on labelled payment data; only the Elliptic model is measured.
+- The model fails after the step-43 behaviour change; it needs drift monitoring and retraining.
+- A graph neural network (GCN, GAT) is the natural next experiment on Elliptic, compared on the same split.
+- SAR text is a draft for a human compliance officer, not a filing.
+
+## License
+
+MIT © [Kushagra Gupta](https://github.com/kushagragupta-23). The Elliptic dataset (Weber et al., 2019) is not redistributed; download it from Kaggle.

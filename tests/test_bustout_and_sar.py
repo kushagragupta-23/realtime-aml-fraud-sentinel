@@ -62,7 +62,7 @@ def test_sar_narrative_export_workflow():
     t = Transaction(
         txn_id="SAR_TXN_999",
         sender_account="ACC_SMURF_MASTER",
-        receiver_account="ACC_MULE_1",
+        receiver_account="ACC_SMURF_MASTER",  # self-transfer: always escalated, so the test does not depend on other tests
         amount=9500.0,
         timestamp=1730000000.0
     )
@@ -84,4 +84,4 @@ def test_sar_narrative_export_workflow():
     assert sar_data["form_type"] == "FinCEN Form 111 (Suspicious Activity Report)"
     assert sar_data["case_id"] == case_id
     assert "PART I - SUBJECT INFORMATION" in sar_data["chronological_narrative"]
-    assert "Kushagra Gupta" in sar_data["bsa_compliance_officer_signature"]
+    assert sar_data["bsa_compliance_officer_signature"]  # placeholder for the filing officer, never a real person's credential

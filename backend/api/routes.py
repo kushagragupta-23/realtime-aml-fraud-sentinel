@@ -13,6 +13,7 @@ from backend.models.schemas import (
     SARFilingDocument
 )
 from backend.engine.sentinel_orchestrator import FraudSentinelOrchestrator
+from backend.engine.elliptic_model import benchmark as elliptic_benchmark, get_model as get_elliptic_model
 
 router = APIRouter(prefix="/api/v1", tags=["Fraud Sentinel"])
 
@@ -214,7 +215,7 @@ def export_sar_narrative(case_id: str):
         suspicious_activity_classification=classifications,
         total_suspicious_amount_usd=case.amount,
         chronological_narrative=narrative,
-        bsa_compliance_officer_signature="Kushagra Gupta (Certified Anti-Money Laundering Specialist, Class of 2027)"
+        bsa_compliance_officer_signature="[Compliance officer name and title]"
     )
 
 @router.post("/reset")
@@ -222,3 +223,24 @@ def reset_sentinel_state():
     global sentinel
     sentinel = FraudSentinelOrchestrator()
     return {"status": "success", "message": "Sentinel graph, cases, and sliding windows reset."}
+
+
+@router.get("/ml/benchmark")
+def ml_benchmark():
+    """Results of the Elliptic Bitcoin benchmark (trained on time steps 1-34, tested on 35-49)."""
+    result = elliptic_benchmark()
+    if result is None:
+        raise HTTPException(status_code=404, detail="Run `python -m ml.train_elliptic` to produce the benchmark.")
+    return result
+
+
+@router.post("/ml/score")
+def ml_score(payload: Dict[str, Any] = Body(..., examples=[{"features": [[1] + [0.0] * 165]}])):
+    """Score Elliptic-format transactions (166 values each: time step, 93 local, 72 aggregated features)."""
+    model = get_elliptic_model()
+    if model is None:
+        raise HTTPException(status_code=503, detail="Elliptic model file not found in models/.")
+    try:
+        return {"model": "gradient boosting trained on Elliptic", "results": model.score(payload.get("features", []))}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
