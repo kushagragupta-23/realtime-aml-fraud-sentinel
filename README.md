@@ -1,16 +1,3 @@
----
-title: Realtime AML Fraud Sentinel
-emoji: ⚡
-colorFrom: red
-colorTo: purple
-sdk: gradio
-sdk_version: 5.20.0
-python_version: "3.10"
-app_file: app.py
-pinned: false
-license: mit
----
-
 <div align="center">
 
 # 🛡️ AML Fraud Sentinel
@@ -22,11 +9,12 @@ license: mit
 [![Dataset: Elliptic](https://img.shields.io/badge/Dataset-Elliptic%20Bitcoin-7c3aed.svg)](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set)
 [![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-f7931e.svg?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 
-[Benchmark](results/elliptic_benchmark.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) · [API](#api)
+**[Demo](#demo)** · **[Results](#results)** · **[How it works](#how-it-works)** · **[Quick start](#quick-start)** · **[Interview Q&A](#interview-corner)** · [Full benchmark](results/elliptic_benchmark.md) · [Interview guide](docs/INTERVIEW_GUIDE.md)
 
 </div>
 
-![Dashboard: a circular VAT-fraud ring caught in a payment stream](assets/ss-dashboard.png)
+<a id="demo"></a>
+<p align="center"><img src="assets/demo.gif" alt="Demo: stream a carousel VAT-fraud scenario, see payments blocked with reason codes, open the analyst case queue and the network view of the ring" width="900"></p>
 
 ## In 30 seconds
 
@@ -35,7 +23,11 @@ license: mit
 - **The ML part.** On the **Elliptic** dataset (203,769 real Bitcoin transactions, 4,545 labelled illicit), a gradient-boosting model trained on the past catches illicit transactions in the future with **F1 0.81**. The app's old graph rule scores **0.02** on the same data.
 - **Honest result.** When a dark market shut down (time step 43), the criminals' behaviour changed and the model caught almost nothing. That is the most important lesson in the project: fraud models need drift monitoring and retraining.
 
-## Results on Elliptic (trained on time steps 1–34, tested on 35–49)
+## Results
+
+![Left: F1 on illicit transactions, old graph rule 0.02, logistic regression 0.40, random forest 0.81, gradient boosting 0.81. Right: recall by time step falls to near zero after step 43 when a dark market shut down](assets/results.png)
+
+Trained on time steps 1–34, tested on 35–49:
 
 | Method | Precision | Recall | F1 (illicit) | Avg. precision |
 |---|---|---|---|---|
@@ -105,6 +97,28 @@ flowchart LR
 
 ![Network view: the four shell companies passing money in a circle](assets/ss-topology.png)
 
+## Quick start
+
+```bash
+git clone https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel && cd realtime-aml-fraud-sentinel
+pip install -r requirements.txt
+python run.py       # dashboard at http://127.0.0.1:8003 (API docs at /docs)
+```
+
+<details>
+<summary><b>More commands: tests and reproducing the benchmark</b></summary>
+
+```bash
+pytest              # 22 tests, including the shipped model and its benchmark
+
+# Download Elliptic from Kaggle, then:
+pip install -r requirements-ml.txt
+ELLIPTIC_DIR=/path/to/elliptic python -m ml.train_elliptic   # about 1 minute on a laptop
+```
+</details>
+
+![Dashboard: a circular VAT-fraud ring caught in a payment stream](assets/ss-dashboard.png)
+
 ## Interview corner
 
 <details><summary><b>Why a time-based split instead of a random split?</b></summary>
@@ -134,22 +148,10 @@ Elliptic's features are anonymised Bitcoin statistics; the payment stream has ac
 
 More questions, a 60-second pitch and the limitations: **[docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)**.
 
-## Run it
+## API and project structure
 
-```bash
-git clone https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel
-cd realtime-aml-fraud-sentinel
-pip install -r requirements.txt
-
-pytest              # 22 tests, including the shipped model and its benchmark
-python run.py       # dashboard at http://127.0.0.1:8003 (API docs at /docs)
-
-# Reproduce the benchmark: download Elliptic from Kaggle, then
-pip install -r requirements-ml.txt
-ELLIPTIC_DIR=/path/to/elliptic python -m ml.train_elliptic   # about 1 minute on a laptop
-```
-
-## API
+<details>
+<summary><b>API endpoints</b></summary>
 
 | Method | Endpoint | What it does |
 |---|---|---|
@@ -160,8 +162,10 @@ ELLIPTIC_DIR=/path/to/elliptic python -m ml.train_elliptic   # about 1 minute on
 | `GET` | `/api/v1/cases` · `POST /api/v1/cases/{id}/resolve` | Analyst case workbench |
 | `GET` | `/api/v1/cases/{id}/export-sar` | Draft suspicious-activity report |
 | `GET` | `/api/v1/topology/graph` | Payment network for the graph view |
+</details>
 
-## Project structure
+<details>
+<summary><b>Where the code lives</b></summary>
 
 ```
 ml/elliptic_data.py              load + verify Elliptic, build graph features, time split
@@ -172,6 +176,7 @@ backend/api/routes.py            FastAPI endpoints
 results/elliptic_benchmark.md    full benchmark report
 tests/                           22 tests (CI on every push)
 ```
+</details>
 
 ## Built with
 
@@ -187,3 +192,11 @@ tests/                           22 tests (CI on every push)
 ## License
 
 MIT © [Kushagra Gupta](https://github.com/kushagragupta-23). The Elliptic dataset (Weber et al., 2019) is not redistributed; download it from Kaggle.
+
+## More projects by Kushagra
+
+| Project | What it shows |
+|---|---|
+| [RAG assistant with access control](https://github.com/kushagragupta-23/rag-assistant-golden-dataset) | Hybrid search (BM25 + embeddings), Qdrant, a corrective agent, 10,570-question benchmark |
+| [Contract risk redlining](https://github.com/kushagragupta-23/contract-risk-redlining-intelligence) | Clause classifier trained on 510 lawyer-labelled contracts (CUAD), honest F1 vs rules |
+| [AML fraud sentinel](https://github.com/kushagragupta-23/realtime-aml-fraud-sentinel) | Fraud models on 203,769 real Bitcoin transactions, time-based split, concept drift |
